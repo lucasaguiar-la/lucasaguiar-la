@@ -1,0 +1,74 @@
+name: Guestbook
+
+# Rebuilds the Guestbook section of README.md from this repo's issues.
+# Every issue counts as a signature, except issues closed as "not planned"
+# (use that to hide spam). Opening, editing, closing or deleting an issue
+# refreshes the list; it can also be run by hand from the Actions tab.
+
+on:
+  issues:
+    types: [opened, edited, closed, reopened, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: guestbook
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const MAX_ENTRIES = 20;
+            const MAX_CHARS = 200;
+
+            const escape = (s) => String(s)
+              .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;');
+
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: 'all', per_page: 100,
+            });
+
+            const rows = issues
+              .filter((i) => !i.pull_request && i.state_reason !== 'not_planned')
+              .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+              .slice(0, MAX_ENTRIES)
+              .map((i) => {
+                const user = i.user.login;
+                let text = String(i.body || i.title || '').replace(/\s+/g, ' ').trim();
+                if (text.length > MAX_CHARS) text = text.slice(0, MAX_CHARS - 1) + '…';
+                const date = i.created_at.slice(0, 10);
+                return `<tr><td><a href="https://github.com/${user}"><img src="https://github.com/${user}.png?size=48" width="48" alt="${user}"></a></td>` +
+                  `<td><b><a href="https://github.com/${user}">@${user}</a></b><br>${escape(text)}<br><sub><a href="${i.html_url}">${date}</a></sub></td></tr>`;
+              });
+
+            const block = rows.length
+              ? `<table align="center">\n${rows.join('\n')}\n</table>`
+              : '<p align="center"><i>No messages yet. Be the first!</i></p>';
+
+            const { data: file } = await github.rest.repos.getContent({ owner, repo, path: 'README.md' });
+            const current = Buffer.from(file.content, 'base64').toString('utf8');
+            const marker = /<!-- GUESTBOOK:START -->[\s\S]*?<!-- GUESTBOOK:END -->/;
+            if (!marker.test(current)) {
+              core.setFailed('GUESTBOOK:START / GUESTBOOK:END markers not found in README.md');
+              return;
+            }
+            const updated = current.replace(marker, () => `<!-- GUESTBOOK:START -->\n${block}\n<!-- GUESTBOOK:END -->`);
+            if (updated === current) {
+              core.info('Guestbook already up to date');
+              return;
+            }
+            await github.rest.repos.createOrUpdateFileContents({
+              owner, repo, path: 'README.md', sha: file.sha,
+              message: 'docs: update guestbook',
+              content: Buffer.from(updated, 'utf8').toString('base64'),
+            });
+            core.info(`Guestbook updated with ${rows.length} signature(s)`);
