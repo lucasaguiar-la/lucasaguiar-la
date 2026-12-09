@@ -80,6 +80,7 @@ Feel free to reach out to discuss collaborations, interesting projects, or anyth
  
 <!-- GUESTBOOK:START -->
 <table align="center">
+<tr><td><a href="https://github.com/beez-bee"><img src="https://github.com/beez-bee.png?size=48" width="48" alt="beez-bee"></a></td><td><b><a href="https://github.com/beez-bee">@beez-bee</a></b><br>Check do mano Bee<br><sub><a href="https://github.com/lucasaguiar-la/lucasaguiar-la/issues/2">2026-12-09</a></sub></td></tr>
 <tr><td><a href="https://github.com/gio-yaml"><img src="https://github.com/gio-yaml.png?size=48" width="48" alt="gio-yaml"></a></td><td><b><a href="https://github.com/gio-yaml">@gio-yaml</a></b><br>meu parceiro de código &lt;3<br><sub><a href="https://github.com/lucasaguiar-la/lucasaguiar-la/issues/1">2026-12-06</a></sub></td></tr>
 </table>
 <!-- GUESTBOOK:END -->
