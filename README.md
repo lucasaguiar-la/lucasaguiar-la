@@ -59,6 +59,14 @@
  
 <br>
  
+## GitHub activity
+ 
+<p align="center">
+  <img src="https://streak-stats.demolab.com?user=lucasaguiar-la&background=242938&border=242938&stroke=3b4261&ring=7aa2f7&fire=ff9e64&currStreakNum=7aa2f7&sideNums=c0caf5&currStreakLabel=7aa2f7&sideLabels=a9b1d6&dates=7982a9&hide_border=true" alt="GitHub contribution streak">
+</p>
+ 
+<br>
+ 
 ## Contact
  
 [![Email](https://img.shields.io/badge/lucas.aguiar.ads@gmail.com-242938?style=flat-square&logo=gmail&logoColor=white)](mailto:lucas.aguiar.ads@gmail.com)
